@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }} — Clarify Before You Build</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">BriefReady</p>
+          <h1>Clarify before you build.</h1>
+        </div>
+        <span class="mode-badge" id="modeBadge">Offline rule-based</span>
+      </header>
+
+      <section class="workspace">
+        <div class="input-panel">
+          <div class="section-heading">
+            <div><p class="step">01 / Request</p><h2>Client message</h2></div>
+            <button class="text-button" id="sampleButton" type="button">Use sample</button>
+          </div>
+          <textarea id="requestInput" maxlength="10000" spellcheck="true"></textarea>
+          <div class="input-actions">
+            <span id="characterCount">0 characters</span>
+            <button class="primary-button" id="analyzeButton" type="button">Analyze request</button>
+          </div>
+        </div>
+
+        <div class="results-panel">
+          <div class="section-heading results-heading">
+            <div><p class="step">02 / Analysis</p><h2>Requirement brief</h2></div>
+            <div class="actions">
+              <button class="text-button" id="draftsButton" type="button">Drafts</button>
+              <button class="text-button" id="saveButton" type="button">Save draft</button>
+              <button class="text-button" id="copyButton" type="button">Copy brief</button>
+            </div>
+          </div>
+          <div class="status-row" id="statusRow"></div>
+          <div class="loading" id="loading" hidden>Analyzing source evidence...</div>
+          <div class="error-banner" id="errorBanner" hidden></div>
+
+          <div class="columns">
+            <section class="requirement-column confirmed">
+              <h3><span></span>Confirmed</h3><div id="confirmedList"></div>
+            </section>
+            <section class="requirement-column unclear">
+              <h3><span></span>Unclear</h3><div id="unclearList"></div>
+            </section>
+            <section class="requirement-column missing">
+              <h3><span></span>Missing</h3><div id="missingList"></div>
+            </section>
+          </div>
+
+          <section class="evidence-panel">
+            <div class="subheading"><h3>Evidence check</h3><span id="evidenceCount"></span></div>
+            <div id="evidenceList"></div>
+            <div class="source-preview" id="sourcePreview"></div>
+          </section>
+          <section class="questions-panel">
+            <div class="subheading"><h3>Clarification questions</h3><span>Highest impact first</span></div>
+            <ol id="questionList"></ol>
+          </section>
+          <section class="brief-panel">
+            <div class="subheading"><h3>Editable brief</h3><span id="savedStatus">Drafts stay in this browser</span></div>
+            <textarea id="briefEditor" aria-label="Editable project brief"></textarea>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="draftDialog">
+      <div class="dialog-heading"><h2>Saved drafts</h2><button class="text-button" id="closeDrafts" type="button">Close</button></div>
+      <div id="draftList"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

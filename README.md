@@ -176,3 +176,46 @@ By combining AI-powered extraction with deterministic evidence verification, the
 ---
 
 **BriefReady — Clarify Before You Build.**
+
+---
+
+## Run BriefReady
+
+Requirements: Python 3.10 or newer.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 4173
+```
+
+Open **http://127.0.0.1:4173**.
+
+## API
+
+`POST /api/analyze` accepts:
+
+```json
+{"text":"Build a modern website quickly. We need all the necessary features. Please include a contact page."}
+```
+
+It returns the original request as `source`, verified `confirmed`, `unclear`, `missing`, `vague_terms`, prioritized `questions`, an editable `brief`, and provider status. The previous `source` request key remains accepted for compatibility; new clients should send `text`.
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `BRIEFREADY_PROVIDER` | `fixture` | Use `fixture` for deterministic offline extraction or `openai` for a compatible provider |
+| `OPENAI_API_KEY` | unset | API key for the OpenAI-compatible provider |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible API base |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Model name |
+| `BRIEFREADY_VAGUE_TERMS` | `modern,quickly,simple,user-friendly,asap,all the necessary features` | Comma-separated vague terms |
+
+Without `BRIEFREADY_PROVIDER=openai` or when a configured provider fails, the UI uses explicitly labeled deterministic offline rule-based extraction. This mode extracts candidate requirements from request sentences and still verifies every quote and span; it is not live AI. Provider failure never silently promotes unverified content.
+
+## Tests
+
+```powershell
+python -m pytest -q
+```
