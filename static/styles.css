@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  --ink:#1d1b20; --muted:#706b74; --line:#ded9df; --paper:#fbfaf7;
+  --white:#fff; --green:#2f7356; --green-soft:#edf5f0;
+  --amber:#a26924; --amber-soft:#faf3e8; --red:#a84c4c;
+  --accent:#7161e8;
+}
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; min-height:100vh; background:var(--paper); color:var(--ink); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+button,textarea { font:inherit; } button { cursor:pointer; }
+.shell { max-width:1440px; margin:0 auto; padding:28px 32px 48px; }
+.topbar { display:flex; align-items:flex-end; justify-content:space-between; padding:12px 0 24px; border-bottom:1px solid var(--line); }
+.eyebrow,.step { margin:0 0 5px; color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+h1,h2,h3,p { margin-top:0; } h1 { margin-bottom:0; font-family:Georgia,serif; font-size:clamp(32px,4vw,52px); font-weight:500; }
+h2 { margin-bottom:0; font-family:Georgia,serif; font-size:24px; font-weight:500; } h3 { margin-bottom:14px; font-size:14px; }
+.mode-badge { border:1px solid var(--line); border-radius:999px; background:var(--white); padding:8px 12px; color:var(--muted); font-size:12px; font-weight:700; }
+.workspace { display:grid; grid-template-columns:minmax(280px,.75fr) minmax(560px,1.55fr); gap:28px; padding-top:28px; }
+.input-panel { align-self:start; position:sticky; top:28px; border:1px solid var(--line); border-radius:12px; background:var(--white); padding:20px; }
+.section-heading,.subheading,.input-actions,.actions { display:flex; align-items:center; justify-content:space-between; }
+.actions { gap:8px; }
+.text-button { border:0; background:transparent; color:var(--accent); padding:8px 4px; font-size:13px; font-weight:750; }
+.text-button:hover { text-decoration:underline; }
+#requestInput { width:100%; min-height:280px; resize:vertical; margin-top:18px; border:1px solid var(--line); border-radius:8px; background:#fffefb; padding:14px; color:var(--ink); line-height:1.55; }
+#requestInput:focus,#briefEditor:focus { outline:2px solid rgba(113,97,232,.18); border-color:var(--accent); }
+.input-actions { margin-top:12px; color:var(--muted); font-size:12px; }
+.primary-button { border:0; border-radius:7px; background:var(--ink); color:white; padding:11px 14px; font-size:13px; font-weight:800; }
+.primary-button:hover { background:#37323c; }
+.primary-button:disabled { opacity:.55; cursor:wait; }
+.results-heading { padding-bottom:18px; border-bottom:1px solid var(--line); }
+.status-row { min-height:38px; display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
+.status-pill { border-radius:999px; background:#f1eff9; color:#5d52aa; padding:5px 9px; font-weight:750; }
+.loading,.error-banner { margin:8px 0; border-radius:8px; padding:10px 12px; font-size:13px; }
+.loading { background:#f1eff9; color:#5d52aa; }.error-banner { background:var(--red-soft); color:#7d3434; }
+.columns { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.requirement-column { min-height:190px; border:1px solid var(--line); border-radius:9px; background:var(--white); padding:14px; }
+.requirement-column h3 { display:flex; align-items:center; gap:8px; }.requirement-column h3 span { width:8px;height:8px;border-radius:50%; }
+.confirmed h3 span { background:var(--green); }.unclear h3 span { background:var(--amber); }.missing h3 span { background:var(--red); }
+.requirement-card { border-top:1px solid #eeeaf0; padding:10px 0 7px; font-size:13px; line-height:1.42; }.requirement-card:first-of-type { border-top:0; }.requirement-card strong { display:block;margin-bottom:3px; }
+.evidence-panel,.questions-panel,.brief-panel { margin-top:12px; border:1px solid var(--line); border-radius:9px; background:var(--white); padding:16px; }
+.subheading { margin-bottom:10px;color:var(--muted);font-size:12px; }.subheading h3 { margin:0;color:var(--ink); }
+.evidence-item { display:grid;grid-template-columns:74px 1fr 60px;gap:10px;align-items:start;border-top:1px solid #eeeaf0;padding:9px 0;font-size:12px; }.evidence-item:first-child { border-top:0; }
+.evidence-ok { color:var(--green);font-weight:800; }.evidence-quote { color:var(--muted);font-family:Georgia,serif; }.evidence-range { color:var(--muted);text-align:right; }
+.source-preview { margin-top:10px;border-top:1px solid #eeeaf0;padding-top:10px;color:var(--muted);font-family:Georgia,serif;line-height:1.7;white-space:pre-wrap; }
+.highlight-source { background:#fff1a8;border-radius:3px;color:var(--ink); }
+#questionList { margin:0;padding-left:22px; } #questionList li { border-top:1px solid #eeeaf0;padding:9px 0;font-size:13px;line-height:1.45; } #questionList li:first-child { border-top:0; }
+#briefEditor { width:100%;min-height:180px;resize:vertical;border:1px solid var(--line);border-radius:8px;background:#fffefb;padding:12px;color:var(--ink);line-height:1.55;font-size:13px; }
+.highlight-source { background:#fff1a8; border-radius:3px; }
+dialog { width:min(560px,calc(100% - 32px)); border:1px solid var(--line); border-radius:12px; background:var(--white); padding:18px; }
+.dialog-heading { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:10px; }
+.draft-row { display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-bottom:1px solid #eeeaf0;padding:10px 0;font-size:13px; }
+.toast { position:fixed;right:24px;bottom:24px;transform:translateY(20px);border-radius:8px;background:var(--ink);color:white;padding:10px 14px;opacity:0;pointer-events:none;transition:180ms ease;font-size:13px; }.toast.visible { transform:translateY(0);opacity:1; }
+@media(max-width:980px) {.workspace{grid-template-columns:1fr}.input-panel{position:static}#requestInput{min-height:180px}}
+@media(max-width:680px){.shell{padding:20px 16px 36px}.topbar{align-items:start}.columns{grid-template-columns:1fr}.requirement-column{min-height:auto}.evidence-item{grid-template-columns:64px 1fr}.evidence-range{text-align:left;grid-column:2}.results-heading{align-items:flex-start;gap:10px}.actions{flex-wrap:wrap}}
