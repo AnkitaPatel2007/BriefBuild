@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
+from starlette.concurrency import run_in_threadpool
 
 from app.config import get_settings
 from app.models import AnalyzeRequest, AnalyzeResponse
@@ -23,6 +24,6 @@ async def index(request: Request):
 @app.post("/api/analyze", response_model=AnalyzeResponse)
 async def analyze(payload: AnalyzeRequest):
     try:
-        return analyze_source(payload.text, get_settings())
+        return await run_in_threadpool(analyze_source, payload.text, get_settings())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
