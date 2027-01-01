@@ -1,4 +1,4 @@
-from pydantic import AliasChoices, BaseModel, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class AnalyzeRequest(BaseModel):
@@ -54,3 +54,18 @@ class AnalyzeResponse(BaseModel):
     brief: str
     provider_mode: str
     fallback_reason: str | None = None
+
+
+class ExtractionCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str
+    detail: str
+    evidence: Evidence
+
+
+class ExtractionResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirmed: list[ExtractionCandidate]
+    unclear: list[ExtractionCandidate]

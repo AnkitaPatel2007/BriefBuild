@@ -15,7 +15,13 @@ class Settings(BaseModel):
 
 @lru_cache
 def get_settings() -> Settings:
-    provider = os.getenv("BRIEFREADY_PROVIDER", "fixture").strip().lower()
+    api_key = os.getenv("OPENAI_API_KEY")
+    configured_provider = os.getenv("BRIEFREADY_PROVIDER")
+    provider = (
+        configured_provider.strip().lower()
+        if configured_provider and configured_provider.strip()
+        else "openai" if api_key else "fixture"
+    )
     configured_terms = os.getenv("BRIEFREADY_VAGUE_TERMS")
     vague_terms = (
         tuple(term.strip() for term in configured_terms.split(",") if term.strip())
@@ -24,7 +30,7 @@ def get_settings() -> Settings:
     )
     return Settings(
         provider=provider,
-        openai_api_key=os.getenv("OPENAI_API_KEY"),
+        openai_api_key=api_key,
         openai_base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
         vague_terms=vague_terms,

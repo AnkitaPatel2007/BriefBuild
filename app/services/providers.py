@@ -1,9 +1,9 @@
-import json
 import re
 from typing import Protocol
+
 import httpx
 
-from app.models import Evidence, Requirement
+from app.models import Evidence, ExtractionResponse, Requirement
 
 
 DEFAULT_VAGUE_TERMS = (
@@ -122,34 +122,90 @@ class OpenAICompatibleProvider:
 
     def extract(self, source: str) -> ProviderResult:
         prompt = (
-            "Extract project requirements from the source text. "
-            "Every confirmed or unclear item must contain evidence with the exact quoted text and character start/end offsets. "
-            "Use a zero-based half-open character span. Never infer facts absent from the source. "
-            'Return JSON: {"confirmed":[{"title":"...","detail":"...","evidence":{"quote":"...","start":0,"end":1}}],'
-            '"unclear":[...]}.'
+            "Extract only the user's explicitly stated project requirements from the source. "
+            "Never invent, infer, normalize, or add facts. Put explicit, sufficiently specific "
+            "items in confirmed and mentioned but vague or underspecified items in unclear. "
+            "Every item must cite a verbatim, contiguous source quote. Evidence offsets are "
+            "zero-based, half-open Python Unicode character indices into the exact source "
+            "string. If you cannot determine an exact quote and span, omit that candidate."
         )
         try:
             response = httpx.post(
                 f"{self.base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
                 json={
                     "model": self.model,
                     "temperature": 0.1,
-                    "response_format": {"type": "json_object"},
+                    "response_format": {
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "briefready_extraction",
+                            "strict": True,
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "confirmed": {
+                                        "type": "array",
+                                        "items": _candidate_schema(),
+                                    },
+                                    "unclear": {
+                                        "type": "array",
+                                        "items": _candidate_schema(),
+                                    },
+                                },
+                                "required": ["confirmed", "unclear"],
+                                "additionalProperties": False,
+                            },
+                        },
+                    },
                     "messages": [
                         {"role": "system", "content": prompt},
                         {"role": "user", "content": source},
                     ],
                 },
-                timeout=20,
+                timeout=30,
             )
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"]
-            payload = json.loads(content)
-            confirmed = [Requirement.model_validate(item) for item in payload.get("confirmed", [])]
-            unclear = [Requirement.model_validate(item) for item in payload.get("unclear", [])]
-            return ProviderResult(confirmed, unclear, "openai")
+            extraction = ExtractionResponse.model_validate_json(content)
+            confirmed = [
+                Requirement.model_validate(item.model_dump())
+                for item in extraction.confirmed
+            ]
+            unclear = [
+                Requirement.model_validate(item.model_dump())
+                for item in extraction.unclear
+            ]
+            return ProviderResult(confirmed, unclear, "live")
         except Exception as exc:
             fallback = FixtureProvider(self.vague_terms).extract(source)
-            fallback.fallback_reason = f"Provider unavailable; used deterministic offline extraction ({type(exc).__name__})."
+            fallback.fallback_reason = (
+                "The OpenAI provider response could not be used; deterministic offline "
+                f"extraction is shown instead ({type(exc).__name__})."
+            )
             return fallback
+
+
+def _candidate_schema() -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "detail": {"type": "string"},
+            "evidence": {
+                "type": "object",
+                "properties": {
+                    "quote": {"type": "string"},
+                    "start": {"type": "integer"},
+                    "end": {"type": "integer"},
+                },
+                "required": ["quote", "start", "end"],
+                "additionalProperties": False,
+            },
+        },
+        "required": ["title", "detail", "evidence"],
+        "additionalProperties": False,
+    }

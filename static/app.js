@@ -48,11 +48,11 @@ function renderResults(data) {
   document.querySelector("#briefEditor").value = data.brief;
 
   document.querySelector("#statusRow").innerHTML =
-    `<span class="status-pill">${escapeHtml(data.provider_mode === "offline" ? "Offline rule-based" : "Live AI provider")}</span>` +
+    `<span class="status-pill">${escapeHtml(data.provider_mode === "live" ? "Live AI" : "Offline rule-based")}</span>` +
     `<span>${data.confirmed.length} confirmed</span><span>${data.unclear.length} unclear</span>` +
     `<span>${data.missing.length} missing</span><span>${data.vague_terms.length} vague term${data.vague_terms.length === 1 ? "" : "s"}</span>`;
 
-  document.querySelector("#modeBadge").textContent = data.provider_mode === "offline" ? "Offline rule-based" : "Live AI provider";
+  document.querySelector("#modeBadge").textContent = data.provider_mode === "live" ? "Live AI" : "Offline rule-based";
   if (data.fallback_reason) showToast(data.fallback_reason);
 }
 

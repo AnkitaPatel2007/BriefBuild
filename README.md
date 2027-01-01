@@ -206,13 +206,13 @@ It returns the original request as `source`, verified `confirmed`, `unclear`, `m
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BRIEFREADY_PROVIDER` | `fixture` | Use `fixture` for deterministic offline extraction or `openai` for a compatible provider |
-| `OPENAI_API_KEY` | unset | API key for the OpenAI-compatible provider |
+| `BRIEFREADY_PROVIDER` | auto | `openai` when `OPENAI_API_KEY` is set; otherwise deterministic offline extraction. Set `fixture` to force offline mode. |
+| `OPENAI_API_KEY` | unset | Server-side API key for OpenAI. Never expose it in browser code. |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible API base |
 | `OPENAI_MODEL` | `gpt-4o-mini` | Model name |
 | `BRIEFREADY_VAGUE_TERMS` | `modern,quickly,simple,user-friendly,asap,all the necessary features` | Comma-separated vague terms |
 
-Without `BRIEFREADY_PROVIDER=openai` or when a configured provider fails, the UI uses explicitly labeled deterministic offline rule-based extraction. This mode extracts candidate requirements from request sentences and still verifies every quote and span; it is not live AI. Provider failure never silently promotes unverified content.
+When `OPENAI_API_KEY` is configured, BriefReady uses OpenAI structured JSON extraction at low temperature and reports `live` only after a valid provider response. Every candidate still passes deterministic exact-quote and Unicode character-offset verification before it can be confirmed. If the key is absent or the provider response/request fails, the UI explicitly labels its result as offline rule-based extraction; it never claims that fallback output came from live AI.
 
 ## Tests
 
