@@ -243,7 +243,31 @@ def test_malformed_llm_response_falls_back_and_is_not_labeled_live(monkeypatch):
     )
     assert result.provider_mode == "offline"
     assert result.fallback_reason is not None
-    assert "OpenAI provider response" in result.fallback_reason
+    assert "offline extraction" in result.fallback_reason
+
+
+def test_http_error_fallback_reports_status_without_exposing_body(monkeypatch):
+    source = "The unicorn glows."
+
+    def reject_request(url, **kwargs):
+        return httpx.Response(
+            401,
+            text="Invalid key: sk-secret-must-not-leak",
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx, "post", reject_request)
+    result = OpenAICompatibleProvider(
+        "test-key-not-a-real-secret",
+        "https://example.invalid/v1",
+        "test-model",
+    ).extract(source)
+
+    assert result.provider_mode == "offline"
+    assert "HTTP 401" in result.fallback_reason
+    assert "OPENAI_API_KEY" in result.fallback_reason
+    assert "sk-secret-must-not-leak" not in result.fallback_reason
+    assert "test-key-not-a-real-secret" not in result.fallback_reason
 
 
 def test_provider_failure_falls_back_to_fixture(monkeypatch):

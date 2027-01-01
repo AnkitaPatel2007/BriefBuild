@@ -180,11 +180,27 @@ class OpenAICompatibleProvider:
                 for item in extraction.unclear
             ]
             return ProviderResult(confirmed, unclear, "live")
+        except httpx.HTTPStatusError as exc:
+            status_code = exc.response.status_code
+            if status_code in (401, 403):
+                advice = "Check that OPENAI_API_KEY is valid and enabled for API use."
+            elif status_code == 429:
+                advice = "Check the OpenAI project rate limit and available API billing or credits."
+            elif status_code == 400:
+                advice = "Check that the configured model supports structured JSON output."
+            else:
+                advice = "Check the OpenAI project and endpoint configuration."
+            fallback = FixtureProvider(self.vague_terms).extract(source)
+            fallback.fallback_reason = (
+                f"OpenAI returned HTTP {status_code}. {advice} "
+                "Showing deterministic offline extraction instead."
+            )
+            return fallback
         except Exception as exc:
             fallback = FixtureProvider(self.vague_terms).extract(source)
             fallback.fallback_reason = (
-                "The OpenAI provider response could not be used; deterministic offline "
-                f"extraction is shown instead ({type(exc).__name__})."
+                "The OpenAI provider request/response could not be used; deterministic "
+                f"offline extraction is shown instead ({type(exc).__name__})."
             )
             return fallback
 
