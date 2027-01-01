@@ -180,6 +180,14 @@ class OpenAICompatibleProvider:
                 for item in extraction.unclear
             ]
             return ProviderResult(confirmed, unclear, "live")
+        except httpx.HTTPStatusError as exc:
+            fallback = FixtureProvider(self.vague_terms).extract(source)
+            fallback.fallback_reason = (
+                f"The OpenAI provider returned HTTP {exc.response.status_code}; "
+                "check the API configuration and account access. Deterministic "
+                "offline extraction is shown instead."
+            )
+            return fallback
         except Exception as exc:
             fallback = FixtureProvider(self.vague_terms).extract(source)
             fallback.fallback_reason = (
