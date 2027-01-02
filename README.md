@@ -212,7 +212,7 @@ It returns the original request as `source`, verified `confirmed`, `unclear`, `m
 | `OPENAI_MODEL` | `gpt-4o-mini` | Model name |
 | `BRIEFREADY_VAGUE_TERMS` | `modern,quickly,simple,user-friendly,asap,all the necessary features` | Comma-separated vague terms |
 
-When `OPENAI_API_KEY` is configured, BriefReady uses OpenAI structured JSON extraction at low temperature and reports `live` only after a valid provider response. Every candidate still passes deterministic exact-quote and Unicode character-offset verification before it can be confirmed. If the key is absent or the provider response/request fails, the UI explicitly labels its result as offline rule-based extraction; it never claims that fallback output came from live AI.
+When `OPENAI_API_KEY` is configured, BriefReady uses OpenAI structured JSON extraction at low temperature and reports `live` only after a valid provider response. Every candidate still passes deterministic exact-quote and Unicode character-offset verification before it can be confirmed. If the key is absent or the provider response/request fails, the UI explicitly labels its result as offline rule-based extraction; it never claims that fallback output came from live AI. For HTTP error responses, the fallback message includes only the HTTP status code and generic API-configuration/account-access guidance; it does not expose upstream response details or establish the specific cause.
 
 ## Tests
 

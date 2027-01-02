@@ -255,3 +255,62 @@ def test_provider_failure_falls_back_to_fixture(monkeypatch):
     result = provider.extract("Build a modern website.")
     assert result.provider_mode == "offline"
     assert result.fallback_reason is not None
+
+
+def test_http_status_failure_reports_only_status_and_generic_guidance(monkeypatch):
+    response_body = "sensitive upstream response details"
+    secret_header = "Bearer sensitive-token"
+
+    def reject_request(url, **kwargs):
+        return httpx.Response(
+            401,
+            text=response_body,
+            headers={"WWW-Authenticate": secret_header},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx, "post", reject_request)
+    provider = OpenAICompatibleProvider(
+        "test-key-not-a-real-secret",
+        "https://example.invalid/v1",
+        "test-model",
+    )
+    result = provider.extract("Build a website.")
+
+    assert result.provider_mode == "offline"
+    assert "HTTP 401" in result.fallback_reason
+    assert "check the API configuration and account access" in result.fallback_reason
+    assert response_body not in result.fallback_reason
+    assert secret_header not in result.fallback_reason
+    assert "test-key-not-a-real-secret" not in result.fallback_reason
+    assert result.confirmed
+
+
+def test_analyze_endpoint_exposes_sanitized_http_failure(monkeypatch):
+    from app.config import Settings
+
+    response_body = "sensitive upstream response details"
+    secret_header = "Bearer sensitive-token"
+
+    def reject_request(url, **kwargs):
+        return httpx.Response(
+            403,
+            text=response_body,
+            headers={"WWW-Authenticate": secret_header},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr("app.main.get_settings", lambda: Settings(
+        provider="openai",
+        openai_api_key="test-key-not-a-real-secret",
+    ))
+    monkeypatch.setattr(httpx, "post", reject_request)
+    response = client.post("/api/analyze", json={"text": "Build a website."})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["provider_mode"] == "offline"
+    assert "HTTP 403" in data["fallback_reason"]
+    assert response_body not in response.text
+    assert secret_header not in response.text
+    assert "test-key-not-a-real-secret" not in response.text
